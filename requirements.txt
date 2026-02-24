@@ -1,0 +1,20 @@
+# ============================================================
+# Ambulance Emergency Detection System — Python Dependencies
+# Hackathon Prototype v1.0
+# Install with:  pip install -r requirements.txt
+# ============================================================
+
+# --- Audio processing ---
+pyaudio        # Capture live microphone input for siren audio analysis
+numpy          # Fast numerical arrays; used for FFT / signal processing
+scipy          # Signal filtering (bandpass, spectrogram) and peak detection
+
+# --- Computer vision ---
+opencv-python  # Real-time camera frame capture and image processing (cv2)
+pytesseract    # OCR to read reversed "ECNALUBMA" text on ambulance bonnets
+Pillow         # Image loading, conversion, and pre-processing helper (PIL)
+
+# --- CLI / utilities ---
+# argparse is part of the Python 3 standard library — no install needed.
+# It is listed here for documentation purposes only.
+# argparse
