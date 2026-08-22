@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyderabad EMS — Dispatch Command Center</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Shared CSS -->
+  <link rel="stylesheet" href="/assets/style.css" />
+
+  <style>
+    /* Dashboard-specific overrides not in shared CSS */
+    html, body { height: 100%; overflow: hidden; }
+  </style>
+</head>
+<body class="dashboard-body">
+
+  <!-- ═══════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════ -->
+  <header class="dashboard-header">
+    <div class="header-logo">
+      🚑 <span>HYD</span>&nbsp;EMS
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-title">DISPATCH COMMAND CENTER</div>
+
+    <div class="header-spacer"></div>
+
+    <!-- Live badge -->
+    <div class="live-badge">
+      <div class="live-dot" id="live-dot"></div>
+      <span id="live-badge">LIVE</span>
+    </div>
+
+    <!-- Clock -->
+    <div class="header-time" id="header-clock">--:--:--</div>
+
+    <!-- New emergency button -->
+    <button class="header-btn" id="new-emergency-btn">🆕 New Emergency</button>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════ -->
+  <main class="dashboard-main">
+
+    <!-- LEFT PANEL — Emergency List -->
+    <aside class="left-panel">
+      <div class="panel-header">
+        <span class="panel-title">Active Emergencies</span>
+        <span class="panel-count" id="emergency-count">0</span>
+      </div>
+      <div class="emergency-list" id="emergency-list">
+        <div style="padding:20px;text-align:center;color:var(--text-secondary);font-size:0.82rem">
+          Connecting to dispatch center…
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER — Map -->
+    <section class="map-container">
+      <div id="map"></div>
+
+      <!-- Reconnecting overlay -->
+      <div class="reconnect-overlay" id="reconnect-overlay">
+        <div class="spinner"></div>
+        <div class="reconnect-text">Reconnecting to dispatch server…</div>
+      </div>
+
+      <!-- Hotspot legend -->
+      <div class="map-legend">
+        <div class="legend-title">Hotspot Intensity</div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ff6b35;opacity:0.8"></div>
+          High (&gt;80%)
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ffa500;opacity:0.8"></div>
+          Medium (60–80%)
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#ffd700;opacity:0.8"></div>
+          Low (&lt;60%)
+        </div>
+        <div class="legend-item" style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border)">
+          <span style="font-size:14px">🚑</span> Ambulance
+        </div>
+        <div class="legend-item">
+          <span style="font-size:14px">🏥</span> Hospital
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#f85149"></div>
+          Emergency
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#3fb950"></div>
+          Signal preempted
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL — Fleet + Hospitals -->
+    <aside class="right-panel">
+      <div class="panel-header">
+        <span class="panel-title">Fleet &amp; Hospitals</span>
+      </div>
+      <div class="right-panel-inner">
+
+        <!-- Fleet section -->
+        <div class="section-divider">
+          🚑 Fleet Status
+          <span style="font-size:0.7rem;font-weight:500">AMBULANCES</span>
+        </div>
+        <div id="fleet-list">
+          <div style="padding:12px;text-align:center;color:var(--text-secondary);font-size:0.78rem">
+            Loading fleet…
+          </div>
+        </div>
+
+        <!-- Hospital section -->
+        <div class="section-divider" style="margin-top:8px">
+          🏥 Hospitals
+          <span style="font-size:0.7rem;font-weight:500">CAPACITY</span>
+        </div>
+        <div id="hospital-list">
+          <div style="padding:12px;text-align:center;color:var(--text-secondary);font-size:0.78rem">
+            Loading hospitals…
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════
+       METRICS BAR
+  ═══════════════════════════════════════════════ -->
+  <footer class="metrics-bar">
+    <div class="metric-item">
+      <div class="metric-label">Active</div>
+      <div class="metric-value red" id="m-active">—</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-label">Available AMB</div>
+      <div class="metric-value green" id="m-available">—</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-label">Avg Response</div>
+      <div class="metric-value blue" id="m-response">—:——</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-label">AI Boost</div>
+      <div class="metric-value purple" id="m-ai">—</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-label">Today</div>
+      <div class="metric-value orange" id="m-today">—</div>
+    </div>
+    <div class="metric-item">
+      <div class="metric-label">Utilization</div>
+      <div class="metric-value" id="m-util">—</div>
+    </div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════
+       NEW EMERGENCY MODAL
+  ═══════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <button class="modal-close" id="modal-close-btn" title="Close">✕</button>
+      <div class="modal-title">🚨 Dispatch New Emergency</div>
+
+      <form id="modal-form" autocomplete="off">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label class="form-label">Emergency Type</label>
+            <select class="form-select" id="m-type" required>
+              <option value="cardiac">❤️ Cardiac</option>
+              <option value="trauma">🩹 Trauma</option>
+              <option value="neuro">🧠 Neuro</option>
+              <option value="maternity">🤱 Maternity</option>
+              <option value="neonatal">👶 Neonatal</option>
+              <option value="road_accident">🚗 Road Accident</option>
+              <option value="general">🏥 General</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Severity</label>
+            <select class="form-select" id="m-severity" required>
+              <option value="critical">🔴 Critical</option>
+              <option value="high">🟠 High</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Caller Name</label>
+            <input class="form-input" id="m-caller" type="text"
+                   placeholder="e.g. Raj Kumar" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input class="form-input" id="m-phone" type="tel"
+                   placeholder="e.g. 9876543210" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Latitude</label>
+            <input class="form-input" id="m-lat" type="number"
+                   step="0.00001" value="17.38500" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Longitude</label>
+            <input class="form-input" id="m-lng" type="number"
+                   step="0.00001" value="78.48670" required />
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="m-desc"
+                      placeholder="Brief description of the emergency…" rows="3"></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-submit" id="modal-submit-btn">🚨 Dispatch Emergency</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       TOAST CONTAINER
+  ═══════════════════════════════════════════════ -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCRIPTS
+  ═══════════════════════════════════════════════ -->
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN/WLs=" crossorigin=""></script>
+
+  <!-- Dashboard JS -->
+  <script src="/assets/dashboard.js"></script>
+
+</body>
+</html>

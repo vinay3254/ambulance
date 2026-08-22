@@ -1,0 +1,21 @@
+# ============================================================
+# AI Ambulance Dispatch System — Full Dependencies
+# Install with:  pip install -r requirements_full.txt
+# ============================================================
+
+# --- Web framework ---
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9    # for form data support
+websockets>=12.0           # WebSocket support
+
+# --- Data validation ---
+pydantic>=2.0
+
+# --- Original detection modules (optional, simulation works without) ---
+numpy
+scipy
+# pyaudio         # Uncomment for live microphone detection
+# opencv-python   # Uncomment for live camera detection
+# pytesseract     # Uncomment for OCR-based ambulance text detection
+# Pillow          # Uncomment for image processing

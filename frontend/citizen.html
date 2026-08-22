@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Emergency Help — Hyderabad EMS</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Shared CSS -->
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body class="citizen-body">
+
+  <!-- ═══════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════ -->
+  <header class="citizen-header">
+    <div class="citizen-header-left">
+      🚑 EMERGENCY HELP
+    </div>
+    <div class="citizen-header-right">
+      📍 Hyderabad, Telangana &nbsp;|&nbsp; Call 108 for emergencies
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════ -->
+  <main class="citizen-main">
+
+    <!-- Hero heading -->
+    <div class="emergency-hero">
+      <div class="emergency-hero-title">Report an Emergency</div>
+      <div class="emergency-hero-sub">
+        Fill in the details below and help will be dispatched immediately.<br />
+        For life-threatening emergencies, also call <strong>108</strong>.
+      </div>
+    </div>
+
+    <!-- ─── EMERGENCY FORM ─────────────────────── -->
+    <div class="emergency-form-card">
+      <form id="emergency-form" autocomplete="off" novalidate>
+
+        <!-- Emergency Type -->
+        <div class="citizen-form-group">
+          <label class="citizen-label" for="emergency-type">Emergency Type</label>
+          <select class="citizen-select" id="emergency-type" name="type" required>
+            <option value="">— Select type —</option>
+            <option value="cardiac">❤️ Cardiac / Heart Attack</option>
+            <option value="trauma">🩹 Trauma / Injury</option>
+            <option value="neuro">🧠 Neuro / Stroke</option>
+            <option value="maternity">🤱 Maternity / Childbirth</option>
+            <option value="neonatal">👶 Neonatal / Newborn</option>
+            <option value="road_accident">🚗 Road Accident</option>
+            <option value="general">🏥 General Medical</option>
+          </select>
+        </div>
+
+        <!-- Severity -->
+        <div class="citizen-form-group">
+          <label class="citizen-label" for="severity">Severity</label>
+          <select class="citizen-select" id="severity" name="severity" required>
+            <option value="">— How serious? —</option>
+            <option value="critical">🔴 Critical — Life threatening</option>
+            <option value="high">🟠 High — Serious condition</option>
+            <option value="medium">🟡 Medium — Needs urgent care</option>
+            <option value="low">🟢 Low — Non-urgent</option>
+          </select>
+        </div>
+
+        <!-- Caller Name -->
+        <div class="citizen-form-group">
+          <label class="citizen-label" for="caller-name">Your Name</label>
+          <input class="citizen-input" type="text" id="caller-name" name="caller_name"
+                 placeholder="Enter your full name" required />
+        </div>
+
+        <!-- Phone -->
+        <div class="citizen-form-group">
+          <label class="citizen-label" for="caller-phone">Phone Number</label>
+          <input class="citizen-input" type="tel" id="caller-phone" name="caller_phone"
+                 placeholder="10-digit mobile number" maxlength="15" required />
+        </div>
+
+        <!-- Description -->
+        <div class="citizen-form-group">
+          <label class="citizen-label" for="description">What happened?</label>
+          <textarea class="citizen-textarea" id="description" name="description"
+                    placeholder="Brief description: symptoms, number of people injured, etc."
+                    rows="3"></textarea>
+        </div>
+
+        <!-- Location -->
+        <div class="citizen-form-group">
+          <label class="citizen-label">Your Location</label>
+          <div class="location-row">
+            <input class="citizen-input" type="text" id="location-display"
+                   placeholder="Click 📍 to detect or enter manually below"
+                   readonly style="cursor:default;background:#f0fff4;border-color:#9ae6b4;" />
+            <button type="button" class="btn-locate" id="locate-btn"
+                    title="Auto-detect my location">
+              📍 Detect
+            </button>
+          </div>
+          <div class="lat-lng-row">
+            <input class="citizen-input" type="number" id="lat" name="lat"
+                   placeholder="Latitude" step="0.00001"
+                   style="font-size:0.85rem" />
+            <input class="citizen-input" type="number" id="lng" name="lng"
+                   placeholder="Longitude" step="0.00001"
+                   style="font-size:0.85rem" />
+          </div>
+          <div style="font-size:0.75rem;color:#a0aec0;margin-top:4px">
+            Latitude &amp; Longitude auto-filled when location is detected.
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit-emergency" id="submit-btn">
+          🚨 Report Emergency
+        </button>
+
+      </form>
+    </div>
+
+    <!-- ─── SMS / USSD FALLBACK ─────────────────── -->
+    <div class="sms-fallback">
+      <div class="sms-title">📱 No Internet? Use SMS / USSD</div>
+      <div class="sms-body">
+        Send an SMS to <strong>108</strong>:<br />
+        <span class="sms-code">HELP CARDIAC JUBILEEHILLS</span><br />
+        <span class="sms-code">HELP ACCIDENT TANKBUND</span><br /><br />
+        Or dial <strong>*108#</strong> for interactive USSD emergency reporting.<br />
+        Works on any mobile network, even with low connectivity.
+      </div>
+    </div>
+
+    <!-- ─── TRACKING SECTION ───────────────────── -->
+    <div id="tracking">
+      <div class="tracking-card">
+
+        <!-- Emergency ID bar -->
+        <div class="tracking-id-bar">
+          <div class="tracking-id-icon">✅</div>
+          <div class="tracking-id-text">
+            <div class="tracking-id-label">Emergency Registered</div>
+            <div class="tracking-id-value" id="emergency-id">—</div>
+          </div>
+        </div>
+
+        <!-- Info grid -->
+        <div class="tracking-info-grid">
+          <div class="tracking-info-item">
+            <div class="tracking-info-label">🚑 Ambulance</div>
+            <div class="tracking-info-value" id="ambulance-name">Locating…</div>
+            <div class="tracking-info-sub" id="ambulance-type"></div>
+          </div>
+          <div class="tracking-info-item">
+            <div class="tracking-info-label">⏱ ETA</div>
+            <div class="tracking-info-value eta-value" id="eta-display">—:——</div>
+            <div class="tracking-info-sub">remaining</div>
+          </div>
+          <div class="tracking-info-item">
+            <div class="tracking-info-label">🏥 Hospital</div>
+            <div class="tracking-info-value" id="hospital-name" style="font-size:0.82rem">Assigning…</div>
+          </div>
+          <div class="tracking-info-item">
+            <div class="tracking-info-label">📡 Status</div>
+            <div class="tracking-info-value" id="status-text" style="font-size:0.78rem;color:#e53e3e">Dispatching…</div>
+          </div>
+        </div>
+
+        <!-- Mini map -->
+        <div id="mini-map"></div>
+
+        <!-- Status steps -->
+        <div class="status-steps">
+
+          <div class="status-step" id="step-pending">
+            <div class="status-step-circle">1</div>
+            <div class="status-step-label">
+              <div>📞 Emergency Reported</div>
+            </div>
+            <div class="status-step-time"></div>
+          </div>
+
+          <div class="status-step" id="step-dispatched">
+            <div class="status-step-circle">2</div>
+            <div class="status-step-label">
+              <div>🚑 Ambulance Dispatched</div>
+            </div>
+            <div class="status-step-time"></div>
+          </div>
+
+          <div class="status-step" id="step-at_scene">
+            <div class="status-step-circle">3</div>
+            <div class="status-step-label">
+              <div>📍 Ambulance Arrived</div>
+            </div>
+            <div class="status-step-time"></div>
+          </div>
+
+          <div class="status-step" id="step-en_route_hospital">
+            <div class="status-step-circle">4</div>
+            <div class="status-step-label">
+              <div>🏥 En Route to Hospital</div>
+            </div>
+            <div class="status-step-time"></div>
+          </div>
+
+          <div class="status-step" id="step-completed">
+            <div class="status-step-circle">5</div>
+            <div class="status-step-label">
+              <div>✅ Patient Admitted</div>
+            </div>
+            <div class="status-step-time"></div>
+          </div>
+
+        </div>
+
+        <!-- Calm message -->
+        <div class="calm-message" id="calm-message">
+          📋 <strong>Stay calm — help is on the way.</strong><br />
+          Keep your phone with you and stay at your reported location.<br />
+          Ambulance crew will call you on arrival.
+        </div>
+
+        <!-- Completed report (shown on completion) -->
+        <div class="completed-report" id="completed-report"></div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="citizen-toast" id="citizen-toast"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCRIPTS
+  ═══════════════════════════════════════════════ -->
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN/WLs=" crossorigin=""></script>
+
+  <!-- Citizen JS -->
+  <script src="/assets/citizen.js"></script>
+
+  <!-- Location display update (inline — small enough) -->
+  <script>
+    // Update the human-readable location display as lat/lng change
+    function updateLocationDisplay() {
+      const lat = document.getElementById('lat').value;
+      const lng = document.getElementById('lng').value;
+      const display = document.getElementById('location-display');
+      if (lat && lng && display) {
+        display.value = `${parseFloat(lat).toFixed(4)}° N, ${parseFloat(lng).toFixed(4)}° E`;
+      }
+    }
+    document.getElementById('lat')?.addEventListener('input', updateLocationDisplay);
+    document.getElementById('lng')?.addEventListener('input', updateLocationDisplay);
+  </script>
+
+</body>
+</html>
